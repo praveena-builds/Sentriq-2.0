@@ -1,0 +1,25 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Local backups
+backup_before_*.zip
+*.bak
+*.bak_*
+
+# Local environments
+.venv/
+venv/
+
+# Logs and temporary files
+*.log

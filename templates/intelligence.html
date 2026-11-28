@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SENTRIQ 2.0 – Attacker Intelligence Console</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-['Plus_Jakarta_Sans'] p-6 lg:p-10">
+  <div class="max-w-7xl mx-auto space-y-6">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-800 pb-5">
+      <div>
+        <div class="flex items-center gap-3">
+          <span class="inline-flex h-3 w-3 rounded-full bg-cyan-400 animate-pulse"></span>
+          <h1 class="text-2xl font-bold tracking-tight text-white">Attacker Behavioral Intelligence</h1>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
+            Cross-IP Attribution
+          </span>
+        </div>
+        <p class="text-xs text-slate-400 mt-1">
+          Detects, clusters, and tracks coordinated attack behaviors across rotating IP addresses without relying on raw IP attribution.
+        </p>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="loadIntelligence()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 border border-slate-700 transition flex items-center gap-2">
+          <span>&#x21bb;</span> Refresh Data
+        </button>
+        <a href="/" class="px-3 py-1.5 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-400 border border-cyan-500/30 text-xs font-semibold transition">
+          &larr; SOC Dashboard
+        </a>
+      </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+        <p class="text-[11px] font-mono text-slate-400 uppercase tracking-wider">Total Fingerprints</p>
+        <p id="stat-total" class="text-2xl font-bold font-mono text-white mt-1">-</p>
+        <p class="text-[11px] text-slate-500 mt-1">Unique behavioral signatures</p>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+        <p class="text-[11px] font-mono text-cyan-400 uppercase tracking-wider">Multi-IP Campaigns</p>
+        <p id="stat-multi-ip" class="text-2xl font-bold font-mono text-cyan-300 mt-1">-</p>
+        <p class="text-[11px] text-slate-500 mt-1">&ge; 2 Correlated IP Addresses</p>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+        <p class="text-[11px] font-mono text-rose-400 uppercase tracking-wider">High Confidence Clusters</p>
+        <p id="stat-high-conf" class="text-2xl font-bold font-mono text-rose-400 mt-1">-</p>
+        <p class="text-[11px] text-slate-500 mt-1">&ge; 3 Independent Signals</p>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+        <p class="text-[11px] font-mono text-amber-400 uppercase tracking-wider">Analyst Reviews Pending</p>
+        <p id="stat-reviews" class="text-2xl font-bold font-mono text-amber-300 mt-1">-</p>
+        <p class="text-[11px] text-slate-500 mt-1">Aggregate risk &ge; 60</p>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 flex flex-col md:flex-row items-center justify-between gap-4 font-mono text-xs">
+      <div class="flex flex-wrap items-center gap-3 w-full md:w-auto">
+        <div class="relative flex-1 md:w-64">
+          <input id="search-input" type="text" placeholder="Search by IP, FP-ID, or attack..." oninput="filterClusters()" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500">
+        </div>
+        <select id="confidence-select" onchange="filterClusters()" class="bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 text-slate-200 focus:outline-none focus:border-cyan-500">
+          <option value="">All Confidence Levels</option>
+          <option value="HIGH">HIGH Confidence</option>
+          <option value="MEDIUM">MEDIUM Confidence</option>
+          <option value="LOW">LOW Confidence</option>
+        </select>
+        <label class="flex items-center gap-2 text-slate-300 cursor-pointer select-none">
+          <input id="multi-ip-only" type="checkbox" onchange="filterClusters()" class="rounded bg-slate-950 border-slate-700 text-cyan-500 focus:ring-0">
+          <span>Multi-IP Only</span>
+        </label>
+      </div>
+      <div class="text-[11px] text-slate-400">
+        Showing <span id="displayed-count" class="font-bold text-white">0</span> clusters
+      </div>
+    </div>
+
+    <!-- Clusters Table -->
+    <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-2xl">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left font-mono text-xs">
+          <thead class="bg-slate-950/80 text-slate-400 border-b border-slate-800">
+            <tr>
+              <th class="p-3.5">Fingerprint ID</th>
+              <th class="p-3.5">Correlated IPs</th>
+              <th class="p-3.5">Attack Categories</th>
+              <th class="p-3.5">Similarity</th>
+              <th class="p-3.5">Confidence</th>
+              <th class="p-3.5">Events</th>
+              <th class="p-3.5">Timeline (First / Last)</th>
+              <th class="p-3.5">Aggregate Risk</th>
+              <th class="p-3.5 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody id="clusters-tbody" class="divide-y divide-slate-800/60">
+            <tr>
+              <td colspan="9" class="p-8 text-center text-slate-500 font-sans">
+                Loading attacker behavioral clusters...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Detail Modal -->
+  <div id="detail-modal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-800 flex justify-between items-center bg-slate-950">
+        <div class="flex items-center gap-3">
+          <span class="p-2 rounded-lg bg-cyan-500/10 text-cyan-400 font-mono font-bold text-sm" id="modal-fp-id">FP-XXXX</span>
+          <div>
+            <h2 class="text-base font-bold text-white">Campaign Behavioral Investigation</h2>
+            <p class="text-xs text-slate-400">Cross-IP correlation & multi-signal attribution analysis</p>
+          </div>
+        </div>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800 text-lg">&times;</button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-6 font-mono text-xs">
+        
+        <!-- Summary Strip -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+            <span class="text-[10px] text-slate-500">CONFIDENCE</span>
+            <div id="modal-conf-badge" class="mt-1 font-bold text-sm">-</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+            <span class="text-[10px] text-slate-500">AGGREGATE RISK</span>
+            <div id="modal-agg-risk" class="mt-1 font-bold text-sm">-</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+            <span class="text-[10px] text-slate-500">CORRELATED IPS</span>
+            <div id="modal-ip-count" class="mt-1 font-bold text-sm">-</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-lg p-3">
+            <span class="text-[10px] text-slate-500">TOTAL EVENTS</span>
+            <div id="modal-event-count" class="mt-1 font-bold text-sm">-</div>
+          </div>
+        </div>
+
+        <!-- Correlated Signals -->
+        <div class="bg-slate-950 border border-slate-800 rounded-lg p-4">
+          <h3 class="text-xs font-semibold text-slate-300 uppercase mb-2 font-sans">Correlated Behavioral Signals</h3>
+          <div id="modal-signals" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Correlated IPs & Administrative Actions -->
+        <div class="bg-slate-950 border border-slate-800 rounded-lg p-4 space-y-3">
+          <div class="flex justify-between items-center">
+            <h3 class="text-xs font-semibold text-slate-300 uppercase font-sans">Correlated Source IP Addresses</h3>
+            <button id="modal-block-all-btn" class="px-2.5 py-1 bg-rose-600/80 hover:bg-rose-600 text-white rounded text-[11px] font-semibold transition">
+              Quarantine Entire Campaign
+            </button>
+          </div>
+          <div id="modal-ips-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Activity Timeline -->
+        <div class="bg-slate-950 border border-slate-800 rounded-lg p-4 space-y-3">
+          <h3 class="text-xs font-semibold text-slate-300 uppercase font-sans">Correlated Activity Timeline</h3>
+          <div id="modal-timeline" class="space-y-2 max-h-56 overflow-y-auto"></div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 border-t border-slate-800 bg-slate-950 flex justify-end">
+        <button onclick="closeModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-semibold transition">
+          Close Investigation
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let rawClusters = [];
+    let currentModalFpId = null;
+
+    async function loadIntelligence() {
+      try {
+        const [fpsRes, statsRes] = await Promise.all([
+          fetch('/api/intelligence/fingerprints'),
+          fetch('/api/intelligence/stats')
+        ]);
+        const fpsData = await fpsRes.json();
+        const statsData = await statsRes.json();
+
+        if (statsData.success && statsData.metrics) {
+          const m = statsData.metrics;
+          document.getElementById('stat-total').innerText = m.total_fingerprints;
+          document.getElementById('stat-multi-ip').innerText = m.multi_ip_campaigns;
+          document.getElementById('stat-high-conf').innerText = m.high_confidence_clusters;
+          document.getElementById('stat-reviews').innerText = m.pending_analyst_reviews;
+        }
+
+        if (fpsData.success) {
+          rawClusters = fpsData.fingerprints || [];
+          filterClusters();
+        }
+      } catch (err) {
+        console.error("Failed to load intelligence data", err);
+      }
+    }
+
+    function filterClusters() {
+      const q = (document.getElementById('search-input').value || '').toLowerCase().trim();
+      const conf = document.getElementById('confidence-select').value;
+      const multiOnly = document.getElementById('multi-ip-only').checked;
+
+      const filtered = rawClusters.filter(c => {
+        if (conf && c.confidence_level !== conf) return false;
+        if (multiOnly && c.correlated_ips_count < 2) return false;
+        if (q) {
+          const matchesId = (c.fingerprint_id || '').toLowerCase().includes(q);
+          const matchesIp = (c.observed_ips || []).some(ip => ip.toLowerCase().includes(q));
+          const matchesCat = (c.attack_categories || []).some(cat => cat.toLowerCase().includes(q));
+          if (!matchesId && !matchesIp && !matchesCat) return false;
+        }
+        return true;
+      });
+
+      renderTable(filtered);
+    }
+
+    function renderTable(clusters) {
+      document.getElementById('displayed-count').innerText = clusters.length;
+      const tbody = document.getElementById('clusters-tbody');
+      if (clusters.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="9" class="p-8 text-center text-slate-500 font-sans">
+              No matching attacker behavioral clusters found.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = clusters.map(c => {
+        const confBadge = c.confidence_level === 'HIGH'
+          ? '<span class="px-2 py-0.5 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30 font-bold">HIGH</span>'
+          : c.confidence_level === 'MEDIUM'
+          ? '<span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/30 font-bold">MEDIUM</span>'
+          : '<span class="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">LOW</span>';
+
+        const ipsDisplay = c.correlated_ips_count > 1
+          ? `<span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold border border-purple-500/30">${c.correlated_ips_count} IPs</span> <span class="text-slate-400 text-[10px]">(${c.observed_ips.slice(0, 2).join(', ')}${c.correlated_ips_count > 2 ? '...' : ''})</span>`
+          : `<span class="text-slate-300">${c.observed_ips[0] || 'Unknown'}</span>`;
+
+        const categories = (c.attack_categories || []).map(cat => 
+          `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">${cat}</span>`
+        ).join(' ');
+
+        const aggRisk = c.aggregate_risk || 0;
+        const riskColor = aggRisk >= 80 ? 'text-rose-400' : (aggRisk >= 60 ? 'text-amber-400' : 'text-cyan-400');
+
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="p-3.5 font-bold text-cyan-300">${c.fingerprint_id}</td>
+            <td class="p-3.5">${ipsDisplay}</td>
+            <td class="p-3.5 space-y-1">${categories}</td>
+            <td class="p-3.5">
+              <div class="flex items-center gap-2">
+                <div class="w-16 bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                  <div class="bg-cyan-400 h-full" style="width: ${c.similarity_score}%"></div>
+                </div>
+                <span class="text-slate-300">${c.similarity_score}%</span>
+              </div>
+            </td>
+            <td class="p-3.5">${confBadge}</td>
+            <td class="p-3.5 font-bold text-slate-200">${c.total_events}</td>
+            <td class="p-3.5 text-slate-400 text-[10px]">
+              <div>First: ${c.first_seen}</div>
+              <div>Last : ${c.last_seen}</div>
+            </td>
+            <td class="p-3.5">
+              <span class="font-bold ${riskColor}">${aggRisk}</span>
+              ${c.recommend_review ? '<span class="ml-1 text-[10px] px-1 bg-amber-500/10 text-amber-400 border border-amber-500/30 rounded">REVIEW</span>' : ''}
+            </td>
+            <td class="p-3.5 text-right">
+              <button onclick="openModal('${c.fingerprint_id}')" class="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-cyan-400 hover:text-cyan-300 rounded border border-slate-700 transition">
+                Investigate
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function openModal(fpId) {
+      currentModalFpId = fpId;
+      try {
+        const res = await fetch(`/api/intelligence/fingerprints/${fpId}`);
+        const data = await res.json();
+        if (!data.success) return;
+        const fp = data.fingerprint;
+
+        document.getElementById('modal-fp-id').innerText = fp.fingerprint_id;
+        document.getElementById('modal-conf-badge').innerHTML = fp.confidence_level === 'HIGH'
+          ? '<span class="text-rose-400">HIGH</span>'
+          : (fp.confidence_level === 'MEDIUM' ? '<span class="text-amber-400">MEDIUM</span>' : '<span class="text-cyan-400">LOW</span>');
+        document.getElementById('modal-agg-risk').innerText = fp.aggregate_risk;
+        document.getElementById('modal-ip-count').innerText = fp.correlated_ips_count;
+        document.getElementById('modal-event-count').innerText = fp.total_events;
+
+        // Signals
+        const signalsContainer = document.getElementById('modal-signals');
+        signalsContainer.innerHTML = (fp.correlated_signals || []).map(s => `
+          <span class="px-2 py-1 rounded bg-slate-900 border border-slate-800 text-slate-300 text-[10px]">${s}</span>
+        `).join('') || '<span class="text-slate-500 text-[10px]">No specific behavioral flags</span>';
+
+        // IPs list with block button
+        const ipsContainer = document.getElementById('modal-ips-list');
+        ipsContainer.innerHTML = (fp.observed_ips_details || []).map(ipObj => `
+          <div class="flex items-center justify-between p-2 rounded bg-slate-900 border border-slate-800">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-slate-200">${ipObj.ip_address}</span>
+              <span class="px-1.5 py-0.5 rounded text-[10px] ${ipObj.is_blocked ? 'bg-rose-500/10 text-rose-400 border border-rose-500/30' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'}">
+                ${ipObj.status}
+              </span>
+            </div>
+            ${!ipObj.is_blocked ? `
+              <button onclick="blockSingleIp('${fp.fingerprint_id}', '${ipObj.ip_address}')" class="px-2 py-0.5 bg-rose-600/70 hover:bg-rose-600 text-white rounded text-[10px] transition">
+                Quarantine IP
+              </button>
+            ` : '<span class="text-slate-500 text-[10px]">Quarantined</span>'}
+          </div>
+        `).join('');
+
+        document.getElementById('modal-block-all-btn').onclick = () => blockAllIps(fp.fingerprint_id);
+
+        // Timeline
+        const timelineContainer = document.getElementById('modal-timeline');
+        timelineContainer.innerHTML = (fp.activity_timeline || []).map(t => `
+          <div class="p-2 rounded bg-slate-900 border border-slate-800 flex justify-between items-center text-[11px]">
+            <div>
+              <span class="text-slate-500">[#${t.event_id}]</span>
+              <span class="text-slate-400">${t.timestamp}</span> &bull; 
+              <span class="text-cyan-400">${t.ip_address}</span> &bull; 
+              <span class="text-white font-semibold">${t.method} ${t.endpoint_category}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-rose-400 font-bold">${t.attack_type}</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] font-bold text-slate-300">Risk ${t.risk_score}</span>
+            </div>
+          </div>
+        `).join('') || '<div class="text-slate-500">No activity recorded.</div>';
+
+        document.getElementById('detail-modal').classList.remove('hidden');
+      } catch (err) {
+        console.error("Modal fetch error", err);
+      }
+    }
+
+    function closeModal() {
+      document.getElementById('detail-modal').classList.add('hidden');
+      currentModalFpId = null;
+    }
+
+    async function blockSingleIp(fpId, ip) {
+      if (!confirm(`Are you sure you want to quarantine IP ${ip} based on attacker fingerprint ${fpId}?`)) return;
+      try {
+        const res = await fetch(`/api/intelligence/fingerprints/${fpId}/block-ip`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ip_address: ip, reason: `Manual Quarantine: Correlated to Attacker Fingerprint ${fpId}` })
+        });
+        const d = await res.json();
+        if (d.success) {
+          alert(`IP ${ip} quarantined successfully.`);
+          openModal(fpId);
+          loadIntelligence();
+        } else {
+          alert(`Error: ${d.error || 'Failed to quarantine IP'}`);
+        }
+      } catch (err) {
+        alert(`Error executing action: ${err}`);
+      }
+    }
+
+    async function blockAllIps(fpId) {
+      if (!confirm(`WARNING: Quarantine ALL observed IP addresses associated with campaign ${fpId}?`)) return;
+      try {
+        const res = await fetch(`/api/intelligence/fingerprints/${fpId}/block-all`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ reason: `Campaign Quarantine: Attacker Fingerprint ${fpId}` })
+        });
+        const d = await res.json();
+        if (d.success) {
+          alert(d.message);
+          openModal(fpId);
+          loadIntelligence();
+        } else {
+          alert(`Error: ${d.error || 'Failed to quarantine campaign'}`);
+        }
+      } catch (err) {
+        alert(`Error executing action: ${err}`);
+      }
+    }
+
+    // Initial load
+    document.addEventListener('DOMContentLoaded', loadIntelligence);
+  </script>
+</body>
+</html>

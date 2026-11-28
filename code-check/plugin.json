@@ -1,0 +1,26 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "code-check",
+  "version": "0.1.0",
+  "description": "Review code changes for correctness, regressions, security risks, and missing edge cases.",
+  "author": {
+    "name": "Plugin owner"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Code Check",
+        "shortDescription": "Find bugs and risks in code changes",
+        "longDescription": "Review code changes systematically, prioritize concrete findings, explain their impact, and suggest focused fixes with file and line references.",
+        "developerName": "Plugin owner",
+        "category": "Development",
+        "capabilities": ["Interactive"],
+        "defaultPrompt": [
+          "Review this code change for bugs and regressions.",
+          "Check this code for security issues and edge cases.",
+          "Explain the highest risk findings in this diff."
+        ]
+      }
+    }
+  }
+}

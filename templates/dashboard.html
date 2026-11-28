@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>ZeroAttack – Security Operations Center Dashboard</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <link rel="stylesheet" href="/static/css/style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen font-['Plus_Jakarta_Sans'] antialiased">
+
+<div class="flex h-screen overflow-hidden">
+
+  <!-- ===================================================== -->
+  <!-- SIDEBAR -->
+  <!-- ===================================================== -->
+
+  <aside class="w-64 bg-slate-900/90 border-r border-slate-800 flex flex-col shrink-0">
+
+    <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+
+      <div>
+
+        <span class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+
+          <span class="h-3 w-3 rounded-full bg-cyan-400 animate-pulse"></span>
+
+            SENTRIQ 2.0–
+         
+
+        </span>
+
+        <p class="text-xs text-slate-400 mt-0.5">
+          Threat Detection & IPS
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto text-sm">
+
+      <a href="/"
+         class="flex items-center gap-3 px-3 py-2 rounded-lg bg-cyan-500/10 text-cyan-400 font-medium">
+
+        <svg class="w-4 h-4"
+             fill="none"
+             stroke="currentColor"
+             viewBox="0 0 24 24">
+
+          <path stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+
+        </svg>
+
+        Dashboard
+
+      </a>
+
+
+      <a href="/monitor"
+         class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+
+        <svg class="w-4 h-4"
+             fill="none"
+             stroke="currentColor"
+             viewBox="0 0 24 24">
+
+          <path stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 10V3L4 14h7v7l9-11h-7z"/>
+
+        </svg>
+
+        Live Security Monitor
+
+      </a>
+
+
+      <a href="/events"
+         class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+
+        <svg class="w-4 h-4"
+             fill="none"
+             stroke="currentColor"
+             viewBox="0 0 24 24">
+
+          <path stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+
+        </svg>
+
+        Attack Events
+
+      </a>
+
+
+      <a href="/ips"
+         class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+
+        <svg class="w-4 h-4"
+             fill="none"
+             stroke="currentColor"
+             viewBox="0 0 24 24">
+
+          <path stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>
+
+        </svg>
+
+        IP Management
+
+      </a>
+
+
+      <a href="/intelligence"
+         class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+
+        <svg class="w-4 h-4"
+             fill="none"
+             stroke="currentColor"
+             viewBox="0 0 24 24">
+
+          <path stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"/>
+
+        </svg>
+
+        Attacker Intelligence
+
+      </a>
+
+
+      <a href="/rules"
+         class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+
+        <svg class="w-4 h-4"
+             fill="none"
+             stroke="currentColor"
+             viewBox="0 0 24 24">
+
+          <path stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+
+        </svg>
+
+        Detection Rules
+
+      </a>
+
+
+      <a href="/users"
+         class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+
+        <svg class="w-4 h-4"
+             fill="none"
+             stroke="currentColor"
+             viewBox="0 0 24 24">
+
+          <path stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+
+        </svg>
+
+        Users & Roles
+
+      </a>
+
+
+      <a href="/reports"
+         class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+
+        <svg class="w-4 h-4"
+             fill="none"
+             stroke="currentColor"
+             viewBox="0 0 24 24">
+
+          <path stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+
+        </svg>
+
+        Reports
+
+      </a>
+
+
+      <a href="/audit"
+         class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+
+        <svg class="w-4 h-4"
+             fill="none"
+             stroke="currentColor"
+             viewBox="0 0 24 24">
+
+          <path stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+
+        </svg>
+
+        Audit Logs
+
+      </a>
+
+    </nav>
+
+
+    <div class="p-4 border-t border-slate-800 text-xs text-slate-500">
+
+      <div>
+        Engine:
+        <span class="text-emerald-400">ONLINE</span>
+      </div>
+
+      <div>
+        AES-256 Record Cipher Active
+      </div>
+
+    </div>
+
+  </aside>
+
+
+  <!-- ===================================================== -->
+  <!-- MAIN CONTENT -->
+  <!-- ===================================================== -->
+
+  <main class="flex-1 flex flex-col overflow-y-auto">
+
+
+    <!-- TOP BAR -->
+
+    <header class="h-16 border-b border-slate-800 px-6 flex items-center justify-between bg-slate-900/40">
+
+      <div class="flex items-center gap-3">
+
+        <h1 class="text-lg font-semibold text-white">
+          Security Operations Center (SOC)
+        </h1>
+
+        <span class="text-xs text-slate-400 font-mono">
+          Live Threat Defense
+        </span>
+
+      </div>
+
+
+      <div class="flex items-center gap-4">
+
+        <a href="/monitor"
+           class="px-3.5 py-1.5 text-xs font-semibold text-cyan-300 bg-cyan-950/80 border border-cyan-800 rounded-lg hover:bg-cyan-900 transition">
+
+          Test Live Simulator
+
+        </a>
+
+
+        <span class="text-xs text-slate-300">
+
+          Role:
+          <strong class="text-cyan-400">
+            ADMIN
+          </strong>
+
+        </span>
+
+      </div>
+
+    </header>
+
+
+    <div class="p-6 space-y-6">
+
+
+      <!-- ================================================= -->
+      <!-- METRIC CARDS -->
+      <!-- ================================================= -->
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+
+
+        <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-xl">
+
+          <span class="text-xs font-medium text-slate-400">
+            Total Requests Inspected
+          </span>
+
+          <div id="stat-total-requests"
+               class="text-2xl font-bold font-mono text-white mt-1">
+
+            1,482
+
+          </div>
+
+          <div class="text-xs text-slate-500 mt-2">
+            HTTP / HTTPS streams
+          </div>
+
+        </div>
+
+
+        <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-xl">
+
+          <span class="text-xs font-medium text-slate-400">
+            Detected Cyber Attacks
+          </span>
+
+          <div id="stat-detected-attacks"
+               class="text-2xl font-bold font-mono text-amber-400 mt-1">
+
+            37
+
+          </div>
+
+          <div class="text-xs text-slate-500 mt-2">
+            Rules & Anomaly Matches
+          </div>
+
+        </div>
+
+
+        <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-xl">
+
+          <span class="text-xs font-medium text-slate-400">
+            Quarantined / Blocked IPs
+          </span>
+
+          <div id="stat-blocked-ips"
+               class="text-2xl font-bold font-mono text-rose-400 mt-1">
+
+            12
+
+          </div>
+
+          <div class="text-xs text-slate-500 mt-2">
+            Active firewalled actors
+          </div>
+
+        </div>
+
+
+        <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-xl">
+
+          <span class="text-xs font-medium text-slate-400">
+            System Risk Posture
+          </span>
+
+          <div id="stat-risk-level"
+               class="text-xl font-bold font-mono text-rose-400 mt-1">
+
+            CRITICAL
+
+          </div>
+
+          <div class="text-xs text-slate-500 mt-2">
+            Automated IPS Active
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ================================================= -->
+      <!-- AI / ML THREAT ANALYSIS -->
+      <!-- ================================================= -->
+
+      <div class="bg-slate-900/80 border border-cyan-900/60 rounded-xl overflow-hidden">
+
+        <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+
+          <div class="flex items-center gap-3">
+
+            <div class="h-10 w-10 rounded-lg bg-cyan-500/10 border border-cyan-800 flex items-center justify-center">
+
+              <span class="text-xl">
+                AI
+              </span>
+
+            </div>
+
+            <div>
+
+              <h2 class="text-sm font-semibold text-white">
+                AI / ML Threat Analysis
+              </h2>
+
+              <p class="text-xs text-slate-500 mt-1">
+                Machine-learning anomaly detection
+              </p>
+
+            </div>
+
+          </div>
+
+
+          <div class="flex items-center gap-2">
+
+            <span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
+
+            <span class="text-xs text-emerald-400 font-mono">
+              MODEL ACTIVE
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <div class="p-5 grid grid-cols-1 md:grid-cols-4 gap-5">
+
+
+          <!-- MODEL -->
+
+          <div>
+
+            <p class="text-xs text-slate-500 uppercase tracking-wider">
+              ML Model
+            </p>
+
+            <p id="ml-model"
+               class="text-sm font-semibold text-cyan-300 mt-2">
+
+              Isolation Forest
+
+            </p>
+
+          </div>
+
+
+          <!-- STATUS -->
+
+          <div>
+
+            <p class="text-xs text-slate-500 uppercase tracking-wider">
+              Current Status
+            </p>
+
+            <p id="ml-status"
+               class="text-sm font-semibold text-emerald-400 mt-2">
+
+              NORMAL
+
+            </p>
+
+          </div>
+
+
+          <!-- SCORE -->
+
+          <div>
+
+            <p class="text-xs text-slate-500 uppercase tracking-wider">
+              Anomaly Score
+            </p>
+
+            <div class="flex items-center gap-3 mt-2">
+
+              <p id="ml-score"
+                 class="text-lg font-bold font-mono text-white">
+
+                0.00
+
+              </p>
+
+              <span class="text-xs text-slate-500">
+                / 100
+              </span>
+
+            </div>
+
+          </div>
+
+
+          <!-- DETECTION -->
+
+          <div>
+
+            <p class="text-xs text-slate-500 uppercase tracking-wider">
+              Detection Engine
+            </p>
+
+            <p id="ml-detection"
+               class="text-sm font-semibold text-slate-300 mt-2">
+
+              Isolation Forest
+
+            </p>
+
+          </div>
+
+        </div>
+
+
+        <!-- SCORE BAR -->
+
+        <div class="px-5 pb-5">
+
+          <div class="flex items-center justify-between mb-2">
+
+            <span class="text-xs text-slate-500">
+              ML anomaly confidence indicator
+            </span>
+
+            <span id="ml-score-label"
+                  class="text-xs font-mono text-slate-400">
+
+              0%
+
+            </span>
+
+          </div>
+
+
+          <div class="h-2 bg-slate-800 rounded-full overflow-hidden">
+
+            <div id="ml-score-bar"
+                 class="h-full bg-cyan-400 rounded-full transition-all duration-500"
+                 style="width: 0%;">
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ================================================= -->
+      <!-- CHARTS -->
+      <!-- ================================================= -->
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+
+        <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-xl">
+
+          <h2 class="text-sm font-semibold text-white mb-4">
+            Attack Vectors & Signature Classification
+          </h2>
+
+          <div class="h-64 flex items-center justify-center">
+
+            <canvas id="attackTypeChart"></canvas>
+
+          </div>
+
+        </div>
+
+
+        <div class="bg-slate-900/80 border border-slate-800 p-5 rounded-xl">
+
+          <h2 class="text-sm font-semibold text-white mb-4">
+            Incident Severity Distribution
+          </h2>
+
+          <div class="h-64 flex items-center justify-center">
+
+            <canvas id="severityChart"></canvas>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- ================================================= -->
+      <!-- LIVE INCIDENT TABLE -->
+      <!-- ================================================= -->
+
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
+
+        <div class="p-4 border-b border-slate-800 flex items-center justify-between">
+
+          <h2 class="text-sm font-semibold text-white">
+            Live Security Incident Feed
+          </h2>
+
+          <a href="/events"
+             class="text-xs text-cyan-400 hover:underline">
+
+            View All Events &rarr;
+
+          </a>
+
+        </div>
+
+
+        <div class="overflow-x-auto">
+
+          <table class="w-full text-left text-xs">
+
+            <thead class="bg-slate-900/60 text-slate-400 uppercase tracking-wider font-mono">
+
+              <tr>
+
+                <th class="p-3">
+                  Time
+                </th>
+
+                <th class="p-3">
+                  Source IP
+                </th>
+
+                <th class="p-3">
+                  Attack Type
+                </th>
+
+                <th class="p-3">
+                  Risk Score
+                </th>
+
+                <th class="p-3">
+                  Severity
+                </th>
+
+                <th class="p-3">
+                  Action
+                </th>
+
+                <th class="p-3">
+                  Status
+                </th>
+
+              </tr>
+
+            </thead>
+
+
+            <tbody id="live-events-tbody"
+                   class="divide-y divide-slate-800 font-mono">
+
+              <!-- Dynamically populated -->
+
+            </tbody>
+
+          </table>
+
+        </div>
+
+      </div>
+
+
+    </div>
+
+  </main>
+
+</div>
+
+
+<!-- Dashboard JavaScript -->
+<script src="/static/js/dashboard.js"></script>
+
+
+<!-- ===================================================== -->
+<!-- AI / ML DASHBOARD LOGIC -->
+<!-- ===================================================== -->
+
+<script>
+
+async function updateMLAnalysis() {
+
+  try {
+
+    const response = await fetch("/api/events");
+
+    if (!response.ok) {
+      return;
+    }
+
+    const data = await response.json();
+
+    const events = data.events || [];
+
+    if (events.length === 0) {
+      return;
+    }
+
+    /*
+     * Use the newest event containing ML information.
+     */
+
+    const mlEvent = events.find(
+      event =>
+        event.ml_anomaly !== undefined &&
+        event.ml_anomaly_score !== undefined
+    );
+
+    if (!mlEvent) {
+      return;
+    }
+
+
+    const isAnomaly = Boolean(
+      mlEvent.ml_anomaly
+    );
+
+
+    const score = Number(
+      mlEvent.ml_anomaly_score || 0
+    );
+
+
+    /*
+     * Model name
+     */
+
+    document.getElementById(
+      "ml-model"
+    ).textContent = "Isolation Forest";
+
+
+    /*
+     * Status
+     */
+
+    const statusElement =
+      document.getElementById("ml-status");
+
+
+    if (isAnomaly) {
+
+      statusElement.textContent =
+        "ANOMALOUS";
+
+      statusElement.className =
+        "text-sm font-semibold text-rose-400 mt-2";
+
+    } else {
+
+      statusElement.textContent =
+        "NORMAL";
+
+      statusElement.className =
+        "text-sm font-semibold text-emerald-400 mt-2";
+
+    }
+
+
+    /*
+     * Score
+     */
+
+    document.getElementById(
+      "ml-score"
+    ).textContent =
+      score.toFixed(2);
+
+
+    document.getElementById(
+      "ml-score-label"
+    ).textContent =
+      score.toFixed(1) + "%";
+
+
+    /*
+     * Score progress bar
+     */
+
+    const scoreBar =
+      document.getElementById(
+        "ml-score-bar"
+      );
+
+    scoreBar.style.width =
+      Math.min(score, 100) + "%";
+
+
+    /*
+     * Detection method
+     */
+
+    document.getElementById(
+      "ml-detection"
+    ).textContent =
+      mlEvent.ml_detection_method ||
+      "Isolation Forest";
+
+
+    /*
+     * Change score bar appearance
+     */
+
+    if (score >= 70) {
+
+      scoreBar.className =
+        "h-full bg-rose-500 rounded-full transition-all duration-500";
+
+    } else if (score >= 40) {
+
+      scoreBar.className =
+        "h-full bg-amber-400 rounded-full transition-all duration-500";
+
+    } else {
+
+      scoreBar.className =
+        "h-full bg-cyan-400 rounded-full transition-all duration-500";
+
+    }
+
+  } catch (error) {
+
+    console.error(
+      "ML dashboard update failed:",
+      error
+    );
+
+  }
+
+}
+
+
+/*
+ * Initial update
+ */
+
+updateMLAnalysis();
+
+
+/*
+ * Refresh every 3 seconds
+ */
+
+setInterval(
+  updateMLAnalysis,
+  3000
+);
+
+</script>
+
+</body>
+</html>

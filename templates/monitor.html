@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>SENTRIQ 2.0 – Live Security Monitor & Inspection Console</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <link rel="stylesheet" href="/static/css/style.css">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+</head>
+
+<body class="bg-slate-950 text-slate-100 min-h-screen font-['Plus_Jakarta_Sans'] antialiased">
+
+  <div class="flex h-screen overflow-hidden">
+
+    <!-- ===================================================== -->
+    <!-- SIDEBAR -->
+    <!-- ===================================================== -->
+
+    <aside class="w-64 bg-slate-900/90 border-r border-slate-800 flex flex-col shrink-0">
+
+      <div class="p-5 border-b border-slate-800">
+
+        <span class="text-xl font-bold tracking-tight text-white flex items-center gap-2">
+
+          <span class="h-3 w-3 rounded-full bg-cyan-400"></span>
+
+          SENTRIQ 2.0
+
+        </span>
+
+        <p class="text-xs text-slate-400 mt-0.5">
+          Threat Detection & IPS
+        </p>
+
+      </div>
+
+      <nav class="flex-1 p-4 space-y-1.5 overflow-y-auto text-sm">
+
+        <a href="/"
+           class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          Dashboard
+        </a>
+
+        <a href="/monitor"
+           class="flex items-center gap-3 px-3 py-2 rounded-lg bg-cyan-500/10 text-cyan-400 font-medium">
+          Live Security Monitor
+        </a>
+
+        <a href="/events"
+           class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          Attack Events
+        </a>
+
+        <a href="/ips"
+           class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          IP Management
+        </a>
+
+        <a href="/rules"
+           class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          Detection Rules
+        </a>
+
+        <a href="/users"
+           class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          Users & Roles
+        </a>
+
+        <a href="/reports"
+           class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          Reports
+        </a>
+
+        <a href="/audit"
+           class="flex items-center gap-3 px-3 py-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition">
+          Audit Logs
+        </a>
+
+      </nav>
+
+    </aside>
+
+
+    <!-- ===================================================== -->
+    <!-- MAIN CONTENT -->
+    <!-- ===================================================== -->
+
+    <main class="flex-1 flex flex-col overflow-y-auto">
+
+      <!-- HEADER -->
+
+      <header class="h-16 border-b border-slate-800 px-6 flex items-center justify-between bg-slate-900/40">
+
+        <div>
+
+          <h1 class="text-lg font-semibold text-white">
+            Live Security Monitor
+          </h1>
+
+          <p class="text-xs text-slate-400">
+            SENTRIQ Real-Time Threat Detection & Inspection Console
+          </p>
+
+        </div>
+
+      </header>
+
+
+      <div class="p-6 max-w-6xl space-y-6">
+
+
+        <!-- ================================================= -->
+        <!-- NEW WEBSITE MONITOR -->
+        <!-- ================================================= -->
+
+        <div class="bg-slate-900/80 border border-cyan-900/60 p-6 rounded-xl">
+
+          <div class="flex items-center justify-between mb-2">
+
+            <div>
+
+              <h2 class="text-base font-semibold text-white">
+                🌐 Authorized Website Monitor
+              </h2>
+
+              <p class="text-xs text-slate-400 mt-1">
+                Analyze an authorized website page-by-page using the SENTRIQ detection engine.
+              </p>
+
+            </div>
+
+            <span
+              class="px-3 py-1 text-xs rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-900/50">
+              MONITOR
+            </span>
+
+          </div>
+
+
+          <div class="mt-5 flex flex-col md:flex-row gap-3">
+
+            <input
+              id="website-url"
+              type="url"
+              placeholder="Enter authorized website URL"
+              value="http://127.0.0.1:5001"
+              class="flex-1 bg-slate-950 border border-slate-700 rounded-lg p-3 text-white text-sm focus:outline-none focus:border-cyan-500"
+            >
+
+            <button
+              id="website-scan-button"
+              onclick="scanWebsite()"
+              class="px-6 py-3 bg-cyan-600 hover:bg-cyan-500 text-white font-semibold rounded-lg transition">
+
+              🔍 Analyze Website
+
+            </button>
+
+          </div>
+
+
+          <div
+            id="website-status"
+            class="hidden mt-4 p-3 rounded-lg text-sm">
+          </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- WEBSITE RESULTS -->
+        <!-- ================================================= -->
+
+        <div
+          id="website-results"
+          class="hidden bg-slate-900/80 border border-slate-800 p-6 rounded-xl">
+
+          <div class="flex items-center justify-between mb-5">
+
+            <h2 class="text-sm font-semibold text-white">
+              Website Analysis Results
+            </h2>
+
+            <span
+              id="website-page-count"
+              class="text-xs text-slate-400">
+              0 pages
+            </span>
+
+          </div>
+
+
+          <div
+            id="website-result-content"
+            class="space-y-3">
+          </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- QUICK ATTACK SCENARIOS -->
+        <!-- ================================================= -->
+
+        <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-xl">
+
+          <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+            Quick Injection Presets:
+          </span>
+
+          <div class="flex flex-wrap gap-2 mt-2">
+
+            <button
+              onclick="loadPreset('sqli')"
+              class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-rose-300 rounded border border-rose-900/50">
+              SQL Injection
+            </button>
+
+            <button
+              onclick="loadPreset('xss')"
+              class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-amber-300 rounded border border-amber-900/50">
+              Cross-Site Scripting
+            </button>
+
+            <button
+              onclick="loadPreset('traversal')"
+              class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-orange-300 rounded border border-orange-900/50">
+              Path Traversal
+            </button>
+
+            <button
+              onclick="loadPreset('bruteforce')"
+              class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-purple-300 rounded border border-purple-900/50">
+              Brute Force Burst
+            </button>
+
+            <button
+              onclick="loadPreset('normal')"
+              class="px-3 py-1.5 text-xs bg-slate-800 hover:bg-slate-700 text-emerald-300 rounded border border-emerald-900/50">
+              Normal Clean Request
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- ================================================= -->
+        <!-- EXISTING REQUEST ANALYZER -->
+        <!-- ================================================= -->
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+
+          <!-- REQUEST INPUT -->
+
+          <div class="bg-slate-900/80 border border-slate-800 p-6 rounded-xl space-y-4">
+
+            <h2 class="text-sm font-semibold text-white">
+              HTTP Request Parameters
+            </h2>
+
+            <form
+              id="inspection-form"
+              class="space-y-3 font-mono text-xs">
+
+
+              <div class="grid grid-cols-2 gap-3">
+
+                <div>
+
+                  <label class="block text-slate-400 mb-1">
+                    Source IP Address
+                  </label>
+
+                  <input
+                    id="req-ip"
+                    type="text"
+                    class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-white"
+                    value="198.51.100.88">
+
+                </div>
+
+
+                <div>
+
+                  <label class="block text-slate-400 mb-1">
+                    HTTP Method
+                  </label>
+
+                  <select
+                    id="req-method"
+                    class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-white">
+
+                    <option value="GET">
+                      GET
+                    </option>
+
+                    <option value="POST" selected>
+                      POST
+                    </option>
+
+                    <option value="PUT">
+                      PUT
+                    </option>
+
+                    <option value="DELETE">
+                      DELETE
+                    </option>
+
+                  </select>
+
+                </div>
+
+              </div>
+
+
+              <div>
+
+                <label class="block text-slate-400 mb-1">
+                  Request URL / Endpoint
+                </label>
+
+                <input
+                  id="req-url"
+                  type="text"
+                  class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-white"
+                  value="/api/v1/auth/login">
+
+              </div>
+
+
+              <div>
+
+                <label class="block text-slate-400 mb-1">
+                  Query Parameters / Body Payload
+                </label>
+
+                <textarea
+                  id="req-params"
+                  rows="3"
+                  class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-white">username=admin' OR '1'='1&password=test</textarea>
+
+              </div>
+
+
+              <div class="grid grid-cols-2 gap-3">
+
+                <div>
+
+                  <label class="block text-slate-400 mb-1">
+                    User-Agent Header
+                  </label>
+
+                  <input
+                    id="req-agent"
+                    type="text"
+                    class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-white"
+                    value="Mozilla/5.0 (Windows NT 10.0; Win64; x64)">
+
+                </div>
+
+
+                <div>
+
+                  <label class="block text-slate-400 mb-1">
+                    Request Frequency (req/min)
+                  </label>
+
+                  <input
+                    id="req-frequency"
+                    type="number"
+                    class="w-full bg-slate-950 border border-slate-800 rounded p-2 text-white"
+                    value="4">
+
+                </div>
+
+              </div>
+
+
+              <button
+                type="submit"
+                class="w-full mt-3 py-2.5 bg-cyan-600 hover:bg-cyan-500 font-semibold text-white rounded-lg transition tracking-wide">
+
+                Analyze Request
+
+              </button>
+
+            </form>
+
+          </div>
+
+
+          <!-- EXISTING RESULT -->
+
+          <div
+            id="result-panel"
+            class="bg-slate-900/80 border border-slate-800 p-6 rounded-xl flex flex-col">
+
+            <h2 class="text-sm font-semibold text-white mb-4">
+              Inspection Diagnosis & Mitigation
+            </h2>
+
+            <div
+              id="result-content"
+              class="text-xs text-slate-400 font-mono space-y-3">
+
+              <div class="p-8 text-center text-slate-500">
+
+                Click
+                <strong>Analyze Request</strong>
+                or select a preset to evaluate risk against SENTRIQ rule and anomaly engines.
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+
+  <!-- ===================================================== -->
+  <!-- EXISTING MONITOR JAVASCRIPT -->
+  <!-- ===================================================== -->
+
+  <script src="/static/js/monitor.js"></script>
+
+
+  <!-- ===================================================== -->
+  <!-- WEBSITE MONITOR JAVASCRIPT -->
+  <!-- ===================================================== -->
+
+  <script>
+
+    async function scanWebsite() {
+
+      const urlInput = document.getElementById("website-url");
+      const button = document.getElementById("website-scan-button");
+      const status = document.getElementById("website-status");
+      const results = document.getElementById("website-results");
+      const resultContent = document.getElementById("website-result-content");
+      const pageCount = document.getElementById("website-page-count");
+
+      const url = urlInput.value.trim();
+
+      if (!url) {
+
+        status.className =
+          "mt-4 p-3 rounded-lg bg-rose-500/10 border border-rose-900/50 text-rose-300";
+
+        status.textContent =
+          "Please enter an authorized website URL.";
+
+        return;
+      }
+
+
+      button.disabled = true;
+
+      button.textContent = "⏳ Analyzing...";
+
+
+      status.className =
+        "mt-4 p-3 rounded-lg bg-cyan-500/10 border border-cyan-900/50 text-cyan-300";
+
+      status.textContent =
+        "Website monitoring started. Checking pages one by one...";
+
+
+      results.classList.remove("hidden");
+
+      resultContent.innerHTML = "";
+
+      pageCount.textContent = "Analyzing...";
+
+
+      try {
+
+        const response = await fetch(
+          "/api/website-monitor/scan",
+          {
+            method: "POST",
+
+            headers: {
+              "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+              url: url
+            })
+          }
+        );
+
+
+        const data = await response.json();
+
+
+        if (!response.ok || !data.success) {
+
+          throw new Error(
+            data.message ||
+            "Website monitoring failed."
+          );
+
+        }
+
+
+        pageCount.textContent =
+          `${data.total_pages} pages checked`;
+
+
+        if (data.stopped) {
+
+          status.className =
+            "mt-4 p-3 rounded-lg bg-rose-500/10 border border-rose-900/50 text-rose-300";
+
+          status.textContent =
+            "🚨 Monitoring stopped: " +
+            data.stop_reason;
+
+        } else {
+
+          status.className =
+            "mt-4 p-3 rounded-lg bg-emerald-500/10 border border-emerald-900/50 text-emerald-300";
+
+          status.textContent =
+            "✓ Website analysis completed.";
+
+        }
+
+
+        data.pages_checked.forEach(
+          (page, index) => {
+
+            let severityClass =
+              "border-slate-700";
+
+            let severityText =
+              "text-slate-300";
+
+
+            if (page.risk_score >= 80) {
+
+              severityClass =
+                "border-rose-700 bg-rose-500/5";
+
+              severityText =
+                "text-rose-300";
+
+            } else if (page.risk_score >= 60) {
+
+              severityClass =
+                "border-orange-700 bg-orange-500/5";
+
+              severityText =
+                "text-orange-300";
+
+            } else if (page.risk_score >= 30) {
+
+              severityClass =
+                "border-amber-700 bg-amber-500/5";
+
+              severityText =
+                "text-amber-300";
+
+            } else {
+
+              severityClass =
+                "border-emerald-800 bg-emerald-500/5";
+
+              severityText =
+                "text-emerald-300";
+
+            }
+
+
+            const row = document.createElement("div");
+
+            row.className =
+              `p-4 rounded-lg border ${severityClass}`;
+
+
+            row.innerHTML = `
+
+              <div class="flex items-center justify-between gap-4">
+
+                <div class="min-w-0">
+
+                  <div class="text-xs text-slate-500 mb-1">
+                    PAGE ${index + 1}
+                  </div>
+
+                  <div class="text-sm text-white truncate">
+                    ${escapeHtml(page.url)}
+                  </div>
+
+                </div>
+
+
+                <div class="text-right shrink-0">
+
+                  <div class="text-lg font-bold ${severityText}">
+                    ${page.risk_score}
+                  </div>
+
+                  <div class="text-xs ${severityText}">
+                    ${escapeHtml(page.severity)}
+                  </div>
+
+                </div>
+
+              </div>
+
+
+              <div class="mt-3 grid grid-cols-1 md:grid-cols-3 gap-2 text-xs">
+
+                <div class="bg-slate-950/60 rounded p-2">
+
+                  <span class="text-slate-500">
+                    Status
+                  </span>
+
+                  <div class="text-white mt-1">
+                    ${page.status_code ?? "N/A"}
+                  </div>
+
+                </div>
+
+
+                <div class="bg-slate-950/60 rounded p-2">
+
+                  <span class="text-slate-500">
+                    Detection
+                  </span>
+
+                  <div class="text-white mt-1">
+                    ${escapeHtml(page.attack_type)}
+                  </div>
+
+                </div>
+
+
+                <div class="bg-slate-950/60 rounded p-2">
+
+                  <span class="text-slate-500">
+                    Action
+                  </span>
+
+                  <div class="text-white mt-1">
+                    ${escapeHtml(page.action)}
+                  </div>
+
+                </div>
+
+              </div>
+
+            `;
+
+
+            resultContent.appendChild(row);
+
+          }
+        );
+
+
+      } catch (error) {
+
+        status.className =
+          "mt-4 p-3 rounded-lg bg-rose-500/10 border border-rose-900/50 text-rose-300";
+
+        status.textContent =
+          "❌ " + error.message;
+
+        pageCount.textContent =
+          "Scan failed";
+
+      } finally {
+
+        button.disabled = false;
+
+        button.textContent =
+          "🔍 Analyze Website";
+
+      }
+
+    }
+
+
+    function escapeHtml(value) {
+
+      if (value === null || value === undefined) {
+        return "";
+      }
+
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+
+    }
+
+  </script>
+
+</body>
+
+</html>
